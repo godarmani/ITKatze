@@ -7,7 +7,7 @@ from editor import editor_seite
 from notizen import notizen_seite, schnellnotiz
 from uebersetzer import uebersetzer_seite
 from english import english_seite
-from konto import angemeldet, eingerichtet, konto_seite
+from konto import admin_anmeldung, angemeldet, eingerichtet, ist_admin, konto_seite, nachricht_formular
 from spiele import spiele_seite
 from themen import THEMEN_SEITEN, lern_ecke, mini_quiz, spickzettel
 from fragen import THEMEN, alle_fragen
@@ -148,6 +148,8 @@ with haupt:
 
     elif seite == "🔐 Mein Konto":
         konto_seite()
+        if not ist_admin():
+            admin_anmeldung()
 
     elif seite == "🇬🇧 IT-English":
         english_seite()
@@ -161,7 +163,7 @@ with haupt:
         if FORMULAR:
             st.iframe(FORMULAR, height=700)
         else:
-            st.info("Das Formular kommt bald.")
+            nachricht_formular()
 
     elif seite == "🐍 Python":
         st.header("Python")

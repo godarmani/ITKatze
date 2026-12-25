@@ -1,5 +1,16 @@
 # Registrieren und Anmelden mit Google. Die Seite speichert selbst keine Passwörter.
+import hmac
+import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 import streamlit as st
+
+
+# Nachrichten und Fehlversuche, gemeinsam für alle Besucher (nur im Arbeitsspeicher)
+@st.cache_resource
+def speicher():
+    return {"nachrichten": [], "fehler": []}
 
 
 def geheim(name):
@@ -18,8 +29,60 @@ def angemeldet():
 
 
 def ist_admin():
+    if st.session_state.get("admin"):
+        return True
     return (angemeldet() and st.user.get("email_verified") is True
             and st.user.get("email") == geheim("admin_email"))
+
+
+def admin_anmeldung():
+    passwort = geheim("admin_passwort")
+    with st.expander("👑 Admin-Anmeldung"):
+        if not passwort or len(str(passwort)) < 12:
+            st.info("Noch nicht eingerichtet.")
+            return
+        with st.form("admin_form", clear_on_submit=True):
+            eingabe = st.text_input("Admin-Passwort", type="password", max_chars=100)
+            los = st.form_submit_button("Anmelden")
+        if not los:
+            return
+        # Höchstens 5 falsche Versuche in 10 Minuten, egal von wem
+        fehler = speicher()["fehler"]
+        fehler[:] = [t for t in fehler if time.time() - t < 600]
+        if len(fehler) >= 5:
+            st.error("Zu viele Versuche. Bitte in 10 Minuten noch einmal.")
+        elif hmac.compare_digest(eingabe.encode(), str(passwort).encode()):
+            st.session_state.admin = True
+            st.rerun()
+        else:
+            fehler.append(time.time())
+            st.error("Falsches Passwort.")
+
+
+def admin_bereich():
+    st.subheader("👑 Admin")
+    nachrichten = speicher()["nachrichten"]
+    st.write(f"📬 {len(nachrichten)} Nachrichten")
+    st.caption("Achtung: Sie werden gelöscht, wenn die Seite neu startet.")
+    for zeit, text in reversed(nachrichten):
+        with st.container(border=True):
+            st.caption(zeit)
+            st.text(text)
+    if st.session_state.get("admin"):
+        st.button("Admin abmelden", on_click=lambda: st.session_state.pop("admin", None))
+
+
+def nachricht_formular():
+    st.caption("Schreib bitte keine privaten Daten hinein.")
+    with st.form("nachricht", clear_on_submit=True):
+        text = st.text_area("Deine Nachricht", max_chars=1000)
+        los = st.form_submit_button("Abschicken")
+    if los and text.strip():
+        nachrichten = speicher()["nachrichten"]
+        zeit = datetime.now(ZoneInfo("Europe/Berlin")).strftime("%d.%m.%Y %H:%M")
+        nachrichten.append((zeit, text.strip()))
+        del nachrichten[:-200]
+        st.success("Danke! Deine Nachricht ist angekommen. 🐾")
 
 
 def konto_seite():
@@ -31,7 +94,6 @@ def konto_seite():
         st.button("Mit Google registrieren / anmelden", on_click=st.login)
     else:
         st.success(f"Hallo {st.user.get('given_name', '')}! 😺")
-        if ist_admin():
-            st.subheader("👑 Admin")
-            st.link_button("📬 Nachrichten ansehen (Google Formulare)", "https://forms.google.com")
         st.button("Abmelden", on_click=st.logout)
+    if ist_admin():
+        admin_bereich()
