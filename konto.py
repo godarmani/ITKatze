@@ -60,7 +60,8 @@ def admin_anmeldung():
 
 
 def admin_bereich():
-    st.subheader("👑 Admin")
+    st.subheader("👑 Willkommen, Katzenkönig Armani!")
+    st.write("Eure Majestät, die Untertanen haben geschrieben. Miau! 😼")
     nachrichten = speicher()["nachrichten"]
     st.write(f"📬 {len(nachrichten)} Nachrichten")
     st.caption("Achtung: Sie werden gelöscht, wenn die Seite neu startet.")

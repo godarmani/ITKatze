@@ -117,7 +117,8 @@ with haupt:
     if seite == "🏠 Start":
         # Begrüßung: Den Text kannst du selbst ändern
         with st.container(border=True):
-            st.subheader("👋 Hallo, ich bin Arman MSV")
+            st.subheader("👑 Hallo, ich bin Katzenkönig Armani")
+            st.write("Herrscher über alle Tastaturen, Beschützer der Leckerlis und offizieller Feind aller Computerviren. 😼")
             st.write("Ich lerne selbst IT und weiß, wie verwirrend der Anfang sein kann. 😺")
             st.write("**Meine Absicht:** IT so erklären, dass es wirklich jeder versteht, "
                      "mit Vergleichen aus dem Alltag, Spielen und Katzen. 🐾")
@@ -246,7 +247,8 @@ with haupt:
                     st.success("🎉 Alles richtig, keine falschen Fragen!")
 
     elif seite == "👤 Über diese Seite":
-        st.write("Gemacht von Arman MSV.")
+        st.write("Gemacht von Katzenkönig Armani 👑😺")
+        st.write("Seine Majestät duldet keine Viren, nur Katzen.")
         st.write("Hier wird alles so erklärt, dass es jeder versteht.")
 
     elif seite in THEMEN_SEITEN:
