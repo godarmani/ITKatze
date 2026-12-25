@@ -89,7 +89,17 @@ def nachricht_formular():
 def konto_seite():
     st.header("🔐 Mein Konto")
     if not eingerichtet():
-        st.info("Die Anmeldung kommt bald.")
+        if "name" in st.session_state:
+            st.success(f"Hallo {st.session_state.name}! 😺 Du bist angemeldet.")
+            st.button("Abmelden", key="spitz_ab", on_click=lambda: st.session_state.pop("name", None))
+        else:
+            st.write("Gib dir einen Spitznamen. Du brauchst kein Passwort und keine E-Mail. 🐾")
+            with st.form("konto_anmeldung"):
+                spitzname = st.text_input("Dein Spitzname (nicht dein echter Name)", max_chars=20)
+                los = st.form_submit_button("Los geht's")
+            if los and spitzname.strip():
+                st.session_state.name = spitzname.strip()
+                st.rerun()
     elif not st.user.is_logged_in:
         st.write("Neu hier? Beim ersten Mal wirst du automatisch registriert.")
         st.button("Mit Google registrieren / anmelden", on_click=st.login)
