@@ -13,8 +13,8 @@ from themen import THEMEN_SEITEN, lern_ecke, mini_quiz, spickzettel
 from fragen import THEMEN, alle_fragen
 from level import level_seite
 
-st.set_page_config(page_title="ArmaniKatze", page_icon="😺", layout="wide")
-st.title("ArmaniKatze 🐱")
+st.set_page_config(page_title="ITKatze", page_icon="😺", layout="wide")
+st.title("ITKatze 🐱")
 
 # Hier kommt der Link zu deinem Google-Formular zwischen die Anführungszeichen
 FORMULAR = ""
